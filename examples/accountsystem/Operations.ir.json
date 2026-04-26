@@ -1,0 +1,404 @@
+{
+  "ir_version": "0.1",
+  "module": {
+    "name": "Operations",
+    "source": {
+      "language": "cobol",
+      "file": "operations.cob",
+      "program_id": "Operations"
+    },
+    "imports": [
+      "DataProgram"
+    ],
+    "globals": [
+      {
+        "name": "OPERATION_TYPE",
+        "type": {
+          "kind": "STRING",
+          "length": 6,
+          "padding": "SPACE"
+        }
+      },
+      {
+        "name": "AMOUNT",
+        "type": {
+          "kind": "DECIMAL",
+          "precision": 8,
+          "scale": 2,
+          "encoding": "DISPLAY"
+        }
+      },
+      {
+        "name": "FINAL_BALANCE",
+        "type": {
+          "kind": "DECIMAL",
+          "precision": 8,
+          "scale": 2,
+          "encoding": "DISPLAY"
+        },
+        "initial": {
+          "kind": "LITERAL",
+          "value": 1000.0,
+          "type_hint": "number"
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "main",
+        "params": [
+          {
+            "name": "PASSED_OPERATION",
+            "type": {
+              "kind": "STRING",
+              "length": 6,
+              "padding": "SPACE"
+            },
+            "passing": "REFERENCE"
+          }
+        ],
+        "returns": {
+          "kind": "FIXED_NUM",
+          "digits": 1,
+          "signed": true
+        },
+        "entry": "B1",
+        "blocks": [
+          {
+            "id": "B1",
+            "ops": [
+              {
+                "op": "ASSIGN",
+                "lhs": "OPERATION_TYPE",
+                "rhs": {
+                  "kind": "VAR",
+                  "name": "PASSED_OPERATION"
+                }
+              }
+            ],
+            "edge": {
+              "kind": "BRANCH_IF",
+              "cond": {
+                "op": "EQ",
+                "args": [
+                  {
+                    "kind": "VAR",
+                    "name": "OPERATION_TYPE"
+                  },
+                  {
+                    "kind": "LITERAL",
+                    "value": "TOTAL ",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              "then": "B3",
+              "else": "B4"
+            }
+          },
+          {
+            "id": "B3",
+            "ops": [
+              {
+                "op": "CALL",
+                "fn": "DataProgram",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "READ",
+                    "type_hint": "string"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Current balance: ",
+                    "type_hint": "string"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "END2"
+            }
+          },
+          {
+            "id": "B4",
+            "ops": [],
+            "edge": {
+              "kind": "BRANCH_IF",
+              "cond": {
+                "op": "EQ",
+                "args": [
+                  {
+                    "kind": "VAR",
+                    "name": "OPERATION_TYPE"
+                  },
+                  {
+                    "kind": "LITERAL",
+                    "value": "CREDIT",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              "then": "B5",
+              "else": "B6"
+            }
+          },
+          {
+            "id": "B5",
+            "ops": [
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Enter credit amount: ",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "READ_INPUT",
+                "into": "AMOUNT"
+              },
+              {
+                "op": "CALL",
+                "fn": "DataProgram",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "READ",
+                    "type_hint": "string"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  }
+                ]
+              },
+              {
+                "op": "ASSIGN",
+                "lhs": "FINAL_BALANCE",
+                "rhs": {
+                  "op": "ADD",
+                  "args": [
+                    {
+                      "kind": "VAR",
+                      "name": "FINAL_BALANCE"
+                    },
+                    {
+                      "kind": "VAR",
+                      "name": "AMOUNT"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "CALL",
+                "fn": "DataProgram",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "WRITE",
+                    "type_hint": "string"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Amount credited. New balance: ",
+                    "type_hint": "string"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "END2"
+            }
+          },
+          {
+            "id": "B6",
+            "ops": [],
+            "edge": {
+              "kind": "BRANCH_IF",
+              "cond": {
+                "op": "EQ",
+                "args": [
+                  {
+                    "kind": "VAR",
+                    "name": "OPERATION_TYPE"
+                  },
+                  {
+                    "kind": "LITERAL",
+                    "value": "DEBIT ",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              "then": "B7",
+              "else": "END2"
+            }
+          },
+          {
+            "id": "B7",
+            "ops": [
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Enter debit amount: ",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "READ_INPUT",
+                "into": "AMOUNT"
+              },
+              {
+                "op": "CALL",
+                "fn": "DataProgram",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "READ",
+                    "type_hint": "string"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "BRANCH_IF",
+              "cond": {
+                "op": "GE",
+                "args": [
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "AMOUNT"
+                  }
+                ]
+              },
+              "then": "B8",
+              "else": "B9"
+            }
+          },
+          {
+            "id": "B8",
+            "ops": [
+              {
+                "op": "ASSIGN",
+                "lhs": "FINAL_BALANCE",
+                "rhs": {
+                  "op": "SUB",
+                  "args": [
+                    {
+                      "kind": "VAR",
+                      "name": "FINAL_BALANCE"
+                    },
+                    {
+                      "kind": "VAR",
+                      "name": "AMOUNT"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "CALL",
+                "fn": "DataProgram",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "WRITE",
+                    "type_hint": "string"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Amount debited. New balance: ",
+                    "type_hint": "string"
+                  },
+                  {
+                    "kind": "VAR",
+                    "name": "FINAL_BALANCE"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "END2"
+            }
+          },
+          {
+            "id": "B9",
+            "ops": [
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Insufficient funds for this debit.",
+                    "type_hint": "string"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "END2"
+            }
+          },
+          {
+            "id": "END2",
+            "ops": [],
+            "edge": {
+              "kind": "RETURN"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

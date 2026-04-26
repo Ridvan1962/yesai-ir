@@ -1,0 +1,166 @@
+{
+  "ir_version": "0.1",
+  "module": {
+    "name": "DataProgram",
+    "source": {
+      "language": "cobol",
+      "file": "data.cob",
+      "program_id": "DataProgram"
+    },
+    "imports": [],
+    "globals": [
+      {
+        "name": "STORAGE_BALANCE",
+        "type": {
+          "kind": "DECIMAL",
+          "precision": 8,
+          "scale": 2,
+          "encoding": "DISPLAY"
+        },
+        "initial": {
+          "kind": "LITERAL",
+          "value": 1000.0,
+          "type_hint": "number"
+        }
+      },
+      {
+        "name": "OPERATION_TYPE",
+        "type": {
+          "kind": "STRING",
+          "length": 6,
+          "padding": "SPACE"
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "main",
+        "params": [
+          {
+            "name": "PASSED_OPERATION",
+            "type": {
+              "kind": "STRING",
+              "length": 6,
+              "padding": "SPACE"
+            },
+            "passing": "REFERENCE"
+          },
+          {
+            "name": "BALANCE",
+            "type": {
+              "kind": "DECIMAL",
+              "precision": 8,
+              "scale": 2,
+              "encoding": "DISPLAY"
+            },
+            "passing": "REFERENCE"
+          }
+        ],
+        "returns": {
+          "kind": "FIXED_NUM",
+          "digits": 1,
+          "signed": true
+        },
+        "entry": "B1",
+        "blocks": [
+          {
+            "id": "B1",
+            "ops": [
+              {
+                "op": "ASSIGN",
+                "lhs": "OPERATION_TYPE",
+                "rhs": {
+                  "kind": "VAR",
+                  "name": "PASSED_OPERATION"
+                }
+              }
+            ],
+            "edge": {
+              "kind": "BRANCH_IF",
+              "cond": {
+                "op": "EQ",
+                "args": [
+                  {
+                    "kind": "VAR",
+                    "name": "OPERATION_TYPE"
+                  },
+                  {
+                    "kind": "LITERAL",
+                    "value": "READ",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              "then": "B3",
+              "else": "B4"
+            }
+          },
+          {
+            "id": "B3",
+            "ops": [
+              {
+                "op": "ASSIGN",
+                "lhs": "BALANCE",
+                "rhs": {
+                  "kind": "VAR",
+                  "name": "STORAGE_BALANCE"
+                }
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "END2"
+            }
+          },
+          {
+            "id": "B4",
+            "ops": [],
+            "edge": {
+              "kind": "BRANCH_IF",
+              "cond": {
+                "op": "EQ",
+                "args": [
+                  {
+                    "kind": "VAR",
+                    "name": "OPERATION_TYPE"
+                  },
+                  {
+                    "kind": "LITERAL",
+                    "value": "WRITE",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              "then": "B5",
+              "else": "END2"
+            }
+          },
+          {
+            "id": "B5",
+            "ops": [
+              {
+                "op": "ASSIGN",
+                "lhs": "STORAGE_BALANCE",
+                "rhs": {
+                  "kind": "VAR",
+                  "name": "BALANCE"
+                }
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "END2"
+            }
+          },
+          {
+            "id": "END2",
+            "ops": [],
+            "edge": {
+              "kind": "RETURN"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

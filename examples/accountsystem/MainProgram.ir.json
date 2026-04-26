@@ -1,0 +1,341 @@
+{
+  "ir_version": "0.1",
+  "module": {
+    "name": "MainProgram",
+    "source": {
+      "language": "cobol",
+      "file": "main.cob",
+      "program_id": "MainProgram"
+    },
+    "imports": [
+      "Operations"
+    ],
+    "globals": [
+      {
+        "name": "USER_CHOICE",
+        "type": {
+          "kind": "FIXED_NUM",
+          "digits": 1,
+          "signed": false
+        },
+        "initial": {
+          "kind": "LITERAL",
+          "value": 0,
+          "type_hint": "number"
+        }
+      },
+      {
+        "name": "CONTINUE_FLAG",
+        "type": {
+          "kind": "STRING",
+          "length": 3,
+          "padding": "SPACE"
+        },
+        "initial": {
+          "kind": "LITERAL",
+          "value": "YES",
+          "type_hint": "string"
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "MAIN_LOGIC",
+        "params": [],
+        "returns": {
+          "kind": "FIXED_NUM",
+          "digits": 1,
+          "signed": true
+        },
+        "entry": "B1",
+        "blocks": [
+          {
+            "id": "B1",
+            "ops": [],
+            "edge": {
+              "kind": "GOTO",
+              "target": "LOOP_H3"
+            }
+          },
+          {
+            "id": "LOOP_H3",
+            "ops": [],
+            "edge": {
+              "kind": "BRANCH_IF",
+              "cond": {
+                "op": "EQ",
+                "args": [
+                  {
+                    "kind": "VAR",
+                    "name": "CONTINUE_FLAG"
+                  },
+                  {
+                    "kind": "LITERAL",
+                    "value": "NO",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              "then": "B5",
+              "else": "LOOP_B4"
+            }
+          },
+          {
+            "id": "B6",
+            "ops": [
+              {
+                "op": "CALL",
+                "fn": "Operations",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "TOTAL ",
+                    "type_hint": "string"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "LOOP_H3"
+            }
+          },
+          {
+            "id": "B7",
+            "ops": [
+              {
+                "op": "CALL",
+                "fn": "Operations",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "CREDIT",
+                    "type_hint": "string"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "LOOP_H3"
+            }
+          },
+          {
+            "id": "B8",
+            "ops": [
+              {
+                "op": "CALL",
+                "fn": "Operations",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "DEBIT ",
+                    "type_hint": "string"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "LOOP_H3"
+            }
+          },
+          {
+            "id": "B9",
+            "ops": [
+              {
+                "op": "ASSIGN",
+                "lhs": "CONTINUE_FLAG",
+                "rhs": {
+                  "kind": "LITERAL",
+                  "value": "NO",
+                  "type_hint": "string"
+                }
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "LOOP_H3"
+            }
+          },
+          {
+            "id": "B10",
+            "ops": [
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Invalid choice, please select 1-4.",
+                    "type_hint": "string"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "LOOP_H3"
+            }
+          },
+          {
+            "id": "LOOP_B4",
+            "ops": [
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "--------------------------------",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Account Management System",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "1. View Balance",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "2. Credit Account",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "3. Debit Account",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "4. Exit",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "--------------------------------",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Enter your choice (1-4): ",
+                    "type_hint": "string"
+                  }
+                ]
+              },
+              {
+                "op": "READ_INPUT",
+                "into": "USER_CHOICE"
+              }
+            ],
+            "edge": {
+              "kind": "SWITCH",
+              "value": {
+                "kind": "VAR",
+                "name": "USER_CHOICE"
+              },
+              "cases": [
+                {
+                  "value": {
+                    "kind": "LITERAL",
+                    "value": 1,
+                    "type_hint": "number"
+                  },
+                  "target": "B6"
+                },
+                {
+                  "value": {
+                    "kind": "LITERAL",
+                    "value": 2,
+                    "type_hint": "number"
+                  },
+                  "target": "B7"
+                },
+                {
+                  "value": {
+                    "kind": "LITERAL",
+                    "value": 3,
+                    "type_hint": "number"
+                  },
+                  "target": "B8"
+                },
+                {
+                  "value": {
+                    "kind": "LITERAL",
+                    "value": 4,
+                    "type_hint": "number"
+                  },
+                  "target": "B9"
+                }
+              ],
+              "default": "B10"
+            }
+          },
+          {
+            "id": "B5",
+            "ops": [
+              {
+                "op": "DISPLAY",
+                "args": [
+                  {
+                    "kind": "LITERAL",
+                    "value": "Exiting the program. Goodbye!",
+                    "type_hint": "string"
+                  }
+                ]
+              }
+            ],
+            "edge": {
+              "kind": "GOTO",
+              "target": "END2"
+            }
+          },
+          {
+            "id": "END2",
+            "ops": [],
+            "edge": {
+              "kind": "RETURN"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
