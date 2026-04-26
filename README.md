@@ -36,6 +36,18 @@ The example loads three pre-built IR JSONs (representing a 3-program COBOL
 account-management system), feeds them through `yesai_ir.emitters.java.emit_project`,
 and diffs the result against the checked-in expected Java files.
 
+## CLI tools
+
+```bash
+# Pretty-print an IR module as an indented tree
+python3 -m yesai_ir visualize examples/accountsystem/MainProgram.ir.json
+
+# Show structural diff between two IR modules (added/removed globals,
+# functions, type changes, block-count deltas)
+python3 -m yesai_ir diff examples/accountsystem/DataProgram.ir.json \
+                         examples/accountsystem/MainProgram.ir.json
+```
+
 ## What's included
 
 | Module | Lines | Role |
