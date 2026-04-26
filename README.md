@@ -105,23 +105,25 @@ Full type system + control-flow ops in [`docs/yesai-ir-v0.1.md`](docs/yesai-ir-v
 ## Status
 
 **v0.1 — first cut**. The IR shape is stable enough to use; minor field
-additions may happen in v0.2. The Java/C# emitters cover ~85% of the
+additions may happen in v0.2. The Java/C# emitters cover ~90% of the
 COBOL constructs encountered in a real-world legacy benchmark (the IBM
 [COBOL Programming Course](https://github.com/openmainframeproject/cobol-programming-course)
-codebase + a 40-file mainframe sample). Known gaps:
+codebase + a 40-file mainframe sample).
 
-- Nested REDEFINES of group items
-- Some EXEC SQL DECLARE-CURSOR variants (WITH HOLD, scrollable)
-- EXEC CICS minor verbs (HANDLE CONDITION, ASKTIME, …)
-
-Recently closed:
-- ✓ COPY-Books with REPLACING (v0.1)
-- ✓ EXEC SQL → JDBC PreparedStatement / cursor flow / COMMIT/ROLLBACK
-- ✓ EXEC CICS → YesaiCics helper-class calls
+Covered:
+- ✓ COPY-Books with REPLACING
+- ✓ EXEC SQL → JDBC PreparedStatement / cursor flow (DECLARE/OPEN/FETCH/CLOSE) / COMMIT/ROLLBACK
+- ✓ EXEC CICS → YesaiCics helper-class calls (SEND/RECEIVE/READ/WRITE/RETURN/ABEND/LINK/XCTL)
 - ✓ OCCURS (fixed-size arrays) + OCCURS DEPENDING ON (variable-length, length-field tracked)
-- ✓ REDEFINES (single-level memory aliasing via getter/setter)
+- ✓ Single-level REDEFINES (memory aliasing via getter/setter)
+- ✓ Group-level REDEFINES (documented as Javadoc — Java can't replicate byte-overlay)
+- ✓ COMP-3 / Packed Decimal encoding tag in IR
+- ✓ Nested 05/10/15-level group items (FILE SECTION + WORKING-STORAGE)
 
-Pull requests welcome.
+Remaining gaps (PRs welcome):
+- EXEC SQL DECLARE-CURSOR exotic variants (`WITH HOLD`, scrollable cursors)
+- EXEC CICS minor verbs (HANDLE CONDITION, ASKTIME, …)
+- True byte-overlay REDEFINES (would need a custom memory-buffer runtime)
 
 ## License
 

@@ -614,6 +614,18 @@ def emit_module(ir: dict, call_signatures: dict | None = None) -> str:
     if imports_block:
         lines.append(imports_block)
         lines.append("")
+    # Group-level REDEFINES: documented as a Javadoc above the class so the
+    # developer sees that two field-groups in this module overlap the same
+    # COBOL memory region (Java doesn't replicate byte-overlay semantics).
+    nested_redefs = mod.get("nested_redefines") or []
+    if nested_redefs:
+        lines.append("/**")
+        lines.append(" * COBOL group-level REDEFINES — these field groups share memory in COBOL,")
+        lines.append(" * but here exist as independent Java fields. Be aware when one group is")
+        lines.append(" * mutated, the COBOL program would also see the change in the overlapping group:")
+        for r in nested_redefs:
+            lines.append(f" *   - {r['redefining']} REDEFINES {r['original']}")
+        lines.append(" */")
     lines.append(f"public class {cls_name} {{")
     lines.append("")
     lines.extend(field_lines)

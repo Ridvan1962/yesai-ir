@@ -151,6 +151,36 @@ def test_array_default_for_objects_uses_element_type():
     assert ir_default_value(t) == "new String[5]"
 
 
+def test_nested_redefines_renders_as_javadoc():
+    """Group-level REDEFINES (parent groups overlap memory in COBOL but not
+    in Java) is documented above the class as a Javadoc warning."""
+    from yesai_ir.emitters.java import emit_module
+    ir = {
+        "ir_version": "0.1",
+        "module": {
+            "name": "Sample",
+            "source": {"language": "test", "file": "t", "program_id": "S"},
+            "globals": [
+                {"name": "RAW_X", "type": {"kind": "STRING", "length": 8}},
+                {"name": "PARSED_X", "type": {"kind": "FIXED_NUM", "digits": 8, "signed": False}},
+            ],
+            "functions": [{
+                "name": "main", "params": [],
+                "returns": {"kind": "FIXED_NUM", "digits": 1, "signed": True},
+                "entry": "B1",
+                "blocks": [{"id": "B1", "ops": [], "edge": {"kind": "RETURN"}}],
+            }],
+            "nested_redefines": [
+                {"redefining": "PARSED_REC", "original": "RAW_REC"},
+            ],
+        },
+    }
+    java = emit_module(ir)
+    assert "/**" in java
+    assert "COBOL group-level REDEFINES" in java
+    assert "PARSED_REC REDEFINES RAW_REC" in java
+
+
 def test_occurs_depending_on_surfaces_length_field():
     """ARRAY with 'length_field' (OCCURS DEPENDING ON) emits a comment that
     points at the COBOL field tracking the live element count."""
