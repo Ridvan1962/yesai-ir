@@ -21,7 +21,7 @@ just the IR specification and the emitters — enough to:
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-account>/yesai-ir
+git clone https://github.com/Ridvan1962/yesai-ir
 cd yesai-ir
 python3 examples/accountsystem/run.py
 ```
@@ -114,6 +114,6 @@ If `yesai-ir` helps your research/migration, a citation is appreciated:
   author = {Yesiltepe, Ridvan},
   title  = {yesai-ir: open-source intermediate representation for legacy code modernization},
   year   = {2026},
-  url    = {https://github.com/<your-account>/yesai-ir}
+  url    = {https://github.com/Ridvan1962/yesai-ir}
 }
 ```

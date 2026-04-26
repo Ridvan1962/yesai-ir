@@ -13,7 +13,7 @@ dev = ["pytest>=7"]
 
 [project.urls]
 Homepage = "https://yesai.de"
-Repository = "https://github.com/your-account/yesai-ir"
+Repository = "https://github.com/Ridvan1962/yesai-ir"
 
 [build-system]
 requires = ["setuptools>=61"]
