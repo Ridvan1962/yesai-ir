@@ -583,6 +583,13 @@ def emit_module(ir: dict, call_signatures: dict | None = None) -> str:
             elem = g["type"].get("element", {})
             if elem.get("kind") in ("STRING", "DECIMAL"):
                 array_inits.append((_safe_ident(g["name"]), g["type"]))
+            # OCCURS DEPENDING ON: leave array sized at the upper bound but
+            # surface the length-field with a comment so the developer (or
+            # LLM) knows which scalar holds the live element count.
+            if "length_field" in g["type"]:
+                field_lines.append(
+                    f"    // {_safe_ident(g['name'])} length tracked by {_safe_ident(g['type']['length_field'])}"
+                )
 
     if array_inits:
         field_lines.append("")

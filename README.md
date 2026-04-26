@@ -93,15 +93,21 @@ Full type system + control-flow ops in [`docs/yesai-ir-v0.1.md`](docs/yesai-ir-v
 ## Status
 
 **v0.1 — first cut**. The IR shape is stable enough to use; minor field
-additions may happen in v0.2. The Java/C# emitters cover ~80% of the
+additions may happen in v0.2. The Java/C# emitters cover ~85% of the
 COBOL constructs encountered in a real-world legacy benchmark (the IBM
 [COBOL Programming Course](https://github.com/openmainframeproject/cobol-programming-course)
 codebase + a 40-file mainframe sample). Known gaps:
 
-- OCCURS DEPENDING ON (variable-length arrays)
 - Nested REDEFINES of group items
 - Some EXEC SQL DECLARE-CURSOR variants (WITH HOLD, scrollable)
 - EXEC CICS minor verbs (HANDLE CONDITION, ASKTIME, …)
+
+Recently closed:
+- ✓ COPY-Books with REPLACING (v0.1)
+- ✓ EXEC SQL → JDBC PreparedStatement / cursor flow / COMMIT/ROLLBACK
+- ✓ EXEC CICS → YesaiCics helper-class calls
+- ✓ OCCURS (fixed-size arrays) + OCCURS DEPENDING ON (variable-length, length-field tracked)
+- ✓ REDEFINES (single-level memory aliasing via getter/setter)
 
 Pull requests welcome.
 

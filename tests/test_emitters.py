@@ -149,3 +149,31 @@ def test_array_default_for_primitives():
 def test_array_default_for_objects_uses_element_type():
     t = {"kind": "ARRAY", "element": {"kind": "STRING"}, "size": 5}
     assert ir_default_value(t) == "new String[5]"
+
+
+def test_occurs_depending_on_surfaces_length_field():
+    """ARRAY with 'length_field' (OCCURS DEPENDING ON) emits a comment that
+    points at the COBOL field tracking the live element count."""
+    from yesai_ir.emitters.java import emit_module
+    ir = {
+        "ir_version": "0.1",
+        "module": {
+            "name": "T", "source": {"language": "test", "file": "t", "program_id": "T"},
+            "globals": [
+                {"name": "ITEM_COUNT", "type": {"kind": "FIXED_NUM", "digits": 3, "signed": False}},
+                {"name": "ITEM_NAME", "type": {
+                    "kind": "ARRAY", "element": {"kind": "STRING"},
+                    "size": 100, "length_field": "ITEM_COUNT",
+                }},
+            ],
+            "functions": [{
+                "name": "main", "params": [],
+                "returns": {"kind": "FIXED_NUM", "digits": 1, "signed": True},
+                "entry": "B1",
+                "blocks": [{"id": "B1", "ops": [], "edge": {"kind": "RETURN"}}],
+            }],
+        },
+    }
+    java = emit_module(ir)
+    assert "String[] ITEM_NAME = new String[100];" in java
+    assert "// ITEM_NAME length tracked by ITEM_COUNT" in java
