@@ -78,14 +78,34 @@ def _classify(sql: str) -> str:
     return m.group(1).upper() if m else ""
 
 
+def _coerce(target: str, raw_expr: str, local_types: dict | None) -> str:
+    """Wrap a String-returning JDBC expression so it fits the target's IR type.
+    `target` is the COBOL field name; `raw_expr` is the Java RHS text. Numeric
+    targets get an `Integer.parseInt` (or BigDecimal-ctor) wrap so the
+    generated code compiles standalone."""
+    if not local_types:
+        return raw_expr
+    t = (local_types.get(target) or {}).get("kind")
+    if t in ("FIXED_NUM",):
+        return f"Integer.parseInt({raw_expr})"
+    if t == "DECIMAL":
+        return f"new java.math.BigDecimal({raw_expr})"
+    return raw_expr
+
+
 def emit_exec_sql_java(op: dict, indent: str = "        ",
-                       state: dict | None = None) -> list[str]:
+                       state: dict | None = None,
+                       local_types: dict | None = None) -> list[str]:
     """Return Java JDBC code lines for a single EXEC SQL IR op.
 
     Assumes a `java.sql.Connection conn` is available in scope. Cursor flow
     (DECLARE/OPEN/FETCH/CLOSE) needs cross-statement state — pass a dict
     that persists across emit calls within the same module/function and the
     emitter will track the cursor SQL → variable wiring automatically.
+
+    `local_types` (optional): IR type-map keyed by COBOL field name. When
+    given, INTO-targets with numeric types receive `Integer.parseInt` /
+    `new BigDecimal` wraps so the generated assignment compiles standalone.
     """
     if state is None:
         state = {}
@@ -133,7 +153,8 @@ def emit_exec_sql_java(op: dict, indent: str = "        ",
             lines = [f"{indent}try {{"]
             lines.append(f"{indent}    if ({ident}_rs.next()) {{")
             for i, t in enumerate(targets, start=1):
-                lines.append(f"{indent}        {t} = {ident}_rs.getObject({i});")
+                rhs = _coerce(t, f"String.valueOf({ident}_rs.getObject({i}))", local_types)
+                lines.append(f"{indent}        {t} = {rhs};")
             lines.append(f"{indent}        SQLCODE = 0;")
             lines.append(f"{indent}    }} else {{")
             lines.append(f"{indent}        SQLCODE = 100;  // no more rows (DB2 convention)")
@@ -178,7 +199,8 @@ def emit_exec_sql_java(op: dict, indent: str = "        ",
         lines.append(f"{indent}    try (java.sql.ResultSet _rs = _ps.executeQuery()) {{")
         lines.append(f"{indent}        if (_rs.next()) {{")
         for i, t in enumerate(targets, start=1):
-            lines.append(f"{indent}            {t} = _rs.getObject({i});")
+            rhs = _coerce(t, f"String.valueOf(_rs.getObject({i}))", local_types)
+            lines.append(f"{indent}            {t} = {rhs};")
         if not targets:
             lines.append(f"{indent}            // (no INTO clause — caller may iterate manually)")
         lines.append(f"{indent}        }}")

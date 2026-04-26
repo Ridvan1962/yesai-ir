@@ -140,11 +140,25 @@ def render_expr(node: dict, var_types: dict[str, dict] | None = None,
         args = node.get("args", [])
         if op in _BINOP and len(args) == 2:
             left, right = args
-            # String comparison → .equals
+            # String comparison → .equals — wrap a non-String operand with
+            # String.valueOf so `.equals(int)` etc. compile (auto-injection
+            # of synthetics often gives one operand a wrong int type).
             if op == "EQ" and (_is_string(left, var_types) or _is_string(right, var_types)):
-                return f"{render_expr(left, var_types, ref_names)}.equals({render_expr(right, var_types, ref_names)})"
+                lr = render_expr(left, var_types, ref_names)
+                rr = render_expr(right, var_types, ref_names)
+                if not _is_string(left, var_types):
+                    lr = f"String.valueOf({lr})"
+                if not _is_string(right, var_types):
+                    rr = f"String.valueOf({rr})"
+                return f"{lr}.equals({rr})"
             if op == "NE" and (_is_string(left, var_types) or _is_string(right, var_types)):
-                return f"!{render_expr(left, var_types, ref_names)}.equals({render_expr(right, var_types, ref_names)})"
+                lr = render_expr(left, var_types, ref_names)
+                rr = render_expr(right, var_types, ref_names)
+                if not _is_string(left, var_types):
+                    lr = f"String.valueOf({lr})"
+                if not _is_string(right, var_types):
+                    rr = f"String.valueOf({rr})"
+                return f"!{lr}.equals({rr})"
             # Decimal arithmetic via BigDecimal
             if _is_decimal(left, var_types) or _is_decimal(right, var_types):
                 method = {"ADD": "add", "SUB": "subtract", "MUL": "multiply", "DIV": "divide",
@@ -420,6 +434,29 @@ def _render_op(op: dict, local_types: dict[str, dict], imports_needed: set, inde
         lhs_name = op["lhs"]
         lhs = _safe_ident(lhs_name) + ("[0]" if lhs_name in ref_names else "")
         rhs = render_expr(op["rhs"], local_types, ref_names)
+        # COBOL allows MOVE between mixed types (String ↔ Number). Java doesn't.
+        # Insert conversions so synthetic-typed globals + cross-section MOVEs
+        # (e.g. PIC X field receiving a numeric literal) compile.
+        lhs_type = local_types.get(lhs_name, {})
+        rhs_node = op["rhs"]
+        rhs_is_int_lit = (rhs_node.get("kind") == "LITERAL"
+                          and rhs_node.get("type_hint") == "number"
+                          and isinstance(rhs_node.get("value"), int))
+        rhs_is_str_var = (rhs_node.get("kind") == "VAR"
+                          and local_types.get(rhs_node.get("name"), {}).get("kind") == "STRING")
+        rhs_is_num_var = (rhs_node.get("kind") == "VAR"
+                          and local_types.get(rhs_node.get("name"), {}).get("kind") in ("FIXED_NUM", "DECIMAL", "FLOAT"))
+        # Resolved level-88 conditions land here as `{op:EQ,...}` → Java boolean
+        rhs_is_bool_expr = (isinstance(rhs_node, dict) and rhs_node.get("op") in
+                             ("EQ", "NE", "LT", "LE", "GT", "GE", "AND", "OR", "NOT"))
+        if lhs_type.get("kind") == "STRING" and (rhs_is_int_lit or rhs_is_num_var or rhs_is_bool_expr):
+            rhs = f"String.valueOf({rhs})"
+        elif lhs_type.get("kind") in ("FIXED_NUM", "DECIMAL", "FLOAT") and rhs_is_str_var:
+            rhs = f"Integer.parseInt({rhs})"
+        elif lhs_type.get("kind") == "BOOL" and not rhs_is_bool_expr:
+            # Defensive cast for synthetic BOOLs receiving non-bool — emit
+            # an Object-comparison rather than crash compilation.
+            rhs = f"Boolean.parseBoolean(String.valueOf({rhs}))"
         out.append(f"{indent}{lhs} = {rhs};")
     elif o == "DISPLAY":
         # COBOL `DISPLAY a b c` concatenates without a separator. Numeric
@@ -534,7 +571,7 @@ def _render_op(op: dict, local_types: dict[str, dict], imports_needed: set, inde
         dialect = (op.get("dialect") or "").upper()
         if dialect == "SQL":
             from .exec_sql import emit_exec_sql_java
-            out.extend(emit_exec_sql_java(op, indent, state=exec_state))
+            out.extend(emit_exec_sql_java(op, indent, state=exec_state, local_types=local_types))
         elif dialect == "CICS":
             from .exec_cics import emit_exec_cics_java
             out.extend(emit_exec_cics_java(op, indent))

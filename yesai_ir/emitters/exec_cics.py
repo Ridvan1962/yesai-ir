@@ -87,9 +87,14 @@ def emit_exec_cics_java(op: dict, indent: str = "        ") -> list[str]:
             _comment_raw(raw, indent),
         ]
     if verb == "RETURN":
+        # CICS RETURN ends the transaction in COBOL, but our IR doesn't model
+        # that as control-flow — subsequent ops appear in the same basic block.
+        # Emitting `return 0;` here breaks compilation with "unreachable
+        # statement". Just call the helper and let normal flow continue;
+        # YesaiCics.returnTransaction() can throw or set state if the host
+        # platform needs hard termination.
         return [
             f"{indent}YesaiCics.returnTransaction();",
-            f"{indent}return;",
             _comment_raw(raw, indent),
         ]
     if verb == "ABEND":
@@ -161,7 +166,6 @@ def emit_exec_cics_csharp(op: dict, indent: str = "        ") -> list[str]:
     if verb == "RETURN":
         return [
             f"{indent}YesaiCics.ReturnTransaction();",
-            f"{indent}return;",
             _comment_raw(raw, indent),
         ]
     if verb == "ABEND":

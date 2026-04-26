@@ -32,7 +32,7 @@ def test_jdbc_select_into_emits_prepared_statement():
     assert "PreparedStatement" in code
     assert "SELECT NAME FROM CUSTOMERS WHERE ID = ?" in code
     assert "_ps.setObject(1, WS_ID)" in code
-    assert "WS_NAME = _rs.getObject(1)" in code
+    assert "WS_NAME = String.valueOf(_rs.getObject(1))" in code
 
 
 def test_jdbc_insert_emits_executeUpdate():
@@ -72,7 +72,7 @@ def test_cursor_declare_open_fetch_close_via_state():
 
     fetch_code = "\n".join(emit_exec_sql_java(fetch, state=state))
     assert "C1_rs.next()" in fetch_code
-    assert "WS_NAME = C1_rs.getObject(1)" in fetch_code
+    assert "WS_NAME = String.valueOf(C1_rs.getObject(1))" in fetch_code
     assert "SQLCODE = 0" in fetch_code
     assert "SQLCODE = 100" in fetch_code
 
