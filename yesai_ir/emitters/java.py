@@ -341,22 +341,43 @@ def emit_function(fn: dict, var_types: dict[str, dict], imports_needed: set,
             else_s = state_of.get(edge["else"], end_state)
             lines.append(f"{indent}            if ({cond}) {{ __state = {then_s}; }} else {{ __state = {else_s}; }} break;")
         elif ek == "SWITCH":
-            subj = render_expr(edge["value"], local_types, ref_names)
-            lines.append(f"{indent}            {{ var __sub = {subj};")
+            subject_node = edge["value"]
             cases = edge.get("cases", [])
             default_s = state_of.get(edge.get("default"), end_state)
-            for i, case in enumerate(cases):
-                cv = render_expr(case["value"], local_types, ref_names)
-                ts = state_of.get(case["target"], end_state)
-                # Use .equals for String, == for primitives
-                cmp = f"__sub.equals({cv})" if case["value"].get("type_hint") == "string" else f"__sub == {cv}"
-                kw = "if" if i == 0 else "else if"
-                lines.append(f"{indent}              {kw} ({cmp}) {{ __state = {ts}; }}")
-            if cases:
-                lines.append(f"{indent}              else {{ __state = {default_s}; }}")
+            # COBOL `EVALUATE TRUE WHEN <bool>` pattern: subject is the literal
+            # `true`, each WHEN is a boolean expression (often a resolved
+            # level-88 condition). Emit as if/else-if without `__sub` — just
+            # use the WHEN-expressions directly.
+            is_evaluate_true = (
+                subject_node.get("kind") == "LITERAL"
+                and subject_node.get("value") is True
+                and subject_node.get("type_hint") == "bool"
+            )
+            if is_evaluate_true:
+                for i, case in enumerate(cases):
+                    cv = render_expr(case["value"], local_types, ref_names)
+                    ts = state_of.get(case["target"], end_state)
+                    kw = "if" if i == 0 else "else if"
+                    lines.append(f"{indent}            {kw} ({cv}) {{ __state = {ts}; }}")
+                if cases:
+                    lines.append(f"{indent}            else {{ __state = {default_s}; }} break;")
+                else:
+                    lines.append(f"{indent}            __state = {default_s}; break;")
             else:
-                lines.append(f"{indent}              __state = {default_s};")
-            lines.append(f"{indent}            }} break;")
+                subj = render_expr(subject_node, local_types, ref_names)
+                lines.append(f"{indent}            {{ var __sub = {subj};")
+                for i, case in enumerate(cases):
+                    cv = render_expr(case["value"], local_types, ref_names)
+                    ts = state_of.get(case["target"], end_state)
+                    # Use .equals for String, == for primitives
+                    cmp = f"__sub.equals({cv})" if case["value"].get("type_hint") == "string" else f"__sub == {cv}"
+                    kw = "if" if i == 0 else "else if"
+                    lines.append(f"{indent}              {kw} ({cmp}) {{ __state = {ts}; }}")
+                if cases:
+                    lines.append(f"{indent}              else {{ __state = {default_s}; }}")
+                else:
+                    lines.append(f"{indent}              __state = {default_s};")
+                lines.append(f"{indent}            }} break;")
         elif ek == "RETURN":
             ret_val = edge.get("value")
             if ret_val is not None and java_ret != "void":
